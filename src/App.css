@@ -182,6 +182,197 @@ body {
   background: none;
 }
 
+/* Modo */
+
+.modo-wrapper {
+  grid-column: 1 / -1;
+}
+
+.seletor-modo {
+  display: inline-flex;
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+}
+
+.seletor-modo button {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  background: transparent;
+  border: none;
+  border-right: 1.5px solid var(--rule);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.seletor-modo button:last-child {
+  border-right: none;
+}
+
+.seletor-modo button:hover {
+  background: rgba(20, 17, 13, 0.05);
+}
+
+.seletor-modo button.modo-ativo {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.seletor-modo button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.comparar-panel,
+.objetivo-panel {
+  grid-column: 1 / -1;
+}
+
+.tela-comparacao .parametros-comuns {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding-bottom: 18px;
+  margin-bottom: 24px;
+  border-bottom: 1px dashed var(--rule);
+}
+
+.tela-comparacao .lista-cenarios {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.cenario-item {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+  gap: 18px;
+  align-items: end;
+  padding: 14px;
+  border: 1px solid var(--paper-warm);
+  background: rgba(255, 255, 255, 0.4);
+}
+
+.btn-remover {
+  font-family: var(--serif);
+  font-size: 24px;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: 1px solid var(--rule);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-remover:hover {
+  background: var(--negative);
+  color: var(--paper);
+  border-color: var(--negative);
+}
+
+.tela-comparacao .acoes {
+  display: flex;
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.tela-comparacao .acoes button {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  cursor: pointer;
+  border: 1.5px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.tela-comparacao .acoes button:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tela-comparacao .acoes button[type='submit'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.tela-comparacao .acoes button[type='submit']:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.tela-comparacao .acoes button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tabela-comparativa {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 28px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.tabela-comparativa caption {
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+  margin-bottom: 10px;
+}
+
+.tabela-comparativa th {
+  text-align: left;
+  border-bottom: 2px solid var(--rule);
+  padding: 10px 12px 10px 0;
+  font-weight: 500;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+
+.tabela-comparativa td {
+  border-bottom: 1px solid var(--paper-warm);
+  padding: 10px 12px 10px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabela-comparativa tbody tr.vencedor {
+  background: rgba(200, 85, 42, 0.1);
+  font-weight: 600;
+}
+
+.tabela-comparativa tbody tr.vencedor td:first-child {
+  color: var(--accent);
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 16px;
+}
+
+@media (max-width: 860px) {
+  .tela-comparacao .parametros-comuns {
+    grid-template-columns: 1fr;
+  }
+  .cenario-item {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Form */
 
 .form-panel {
@@ -208,7 +399,8 @@ form[aria-label='formulario-investimento'] {
   color: var(--ink-soft);
 }
 
-.campo input {
+.campo input,
+.campo select {
   font-family: var(--mono);
   font-size: 18px;
   padding: 10px 0 8px;
@@ -220,13 +412,27 @@ form[aria-label='formulario-investimento'] {
   transition: border-color 0.18s ease, padding 0.18s ease;
 }
 
-.campo input:focus {
+.campo select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position: calc(100% - 12px) center, calc(100% - 6px) center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+  padding-right: 24px;
+  cursor: pointer;
+}
+
+.campo input:focus,
+.campo select:focus {
   border-bottom-color: var(--accent);
   border-bottom-width: 2px;
   padding-bottom: 7px;
 }
 
-.campo input[aria-invalid='true'] {
+.campo input[aria-invalid='true'],
+.campo select[aria-invalid='true'] {
   border-bottom-color: var(--negative);
 }
 

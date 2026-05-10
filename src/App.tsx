@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { FormularioInvestimento } from './components/FormularioInvestimento/FormularioInvestimento';
 import { CardResultado } from './components/CardResultado/CardResultado';
 import { TabelaEvolucao } from './components/TabelaEvolucao/TabelaEvolucao';
+import { SeletorModo, type Modo } from './components/SeletorModo/SeletorModo';
+import { TelaComparacao } from './components/TelaComparacao/TelaComparacao';
 import { useSimulacao } from './hooks/useSimulacao';
 import type { EntradaSimulacao } from './domain';
 import './App.css';
 
 function App() {
+  const [modo, setModo] = useState<Modo>('simular');
   const [entrada, setEntrada] = useState<EntradaSimulacao | null>(null);
   const resultado = useSimulacao(entrada);
 
@@ -32,30 +35,56 @@ function App() {
           </h1>
           <p className="hero-lead">
             Simule juros compostos com aportes mensais, deduza imposto de renda
-            regressivo e veja a evolucao do saldo mes a mes — tudo em segundos.
+            regressivo e compare cenarios entre produtos — tudo em segundos.
           </p>
         </section>
 
-        <section className="form-panel" aria-labelledby="form-heading">
-          <h2 id="form-heading" className="panel-title">
-            <span className="num">01</span> Parametros
-          </h2>
-          <FormularioInvestimento onSubmit={setEntrada} />
-        </section>
+        <div className="modo-wrapper">
+          <SeletorModo modo={modo} onChange={setModo} />
+        </div>
 
-        <section className="result-panel" aria-labelledby="result-heading">
-          <h2 id="result-heading" className="panel-title">
-            <span className="num">02</span> Resultado
-          </h2>
-          <CardResultado resultado={resultado} />
-        </section>
+        {modo === 'simular' && (
+          <>
+            <section className="form-panel" aria-labelledby="form-heading">
+              <h2 id="form-heading" className="panel-title">
+                <span className="num">01</span> Parametros
+              </h2>
+              <FormularioInvestimento onSubmit={setEntrada} />
+            </section>
 
-        {resultado && resultado.evolucao.length > 0 && (
-          <section className="table-panel" aria-labelledby="table-heading">
-            <h2 id="table-heading" className="panel-title">
-              <span className="num">03</span> Evolucao mensal
+            <section className="result-panel" aria-labelledby="result-heading">
+              <h2 id="result-heading" className="panel-title">
+                <span className="num">02</span> Resultado
+              </h2>
+              <CardResultado resultado={resultado} />
+            </section>
+
+            {resultado && resultado.evolucao.length > 0 && (
+              <section className="table-panel" aria-labelledby="table-heading">
+                <h2 id="table-heading" className="panel-title">
+                  <span className="num">03</span> Evolucao mensal
+                </h2>
+                <TabelaEvolucao evolucao={resultado.evolucao} />
+              </section>
+            )}
+          </>
+        )}
+
+        {modo === 'comparar' && (
+          <section className="comparar-panel" aria-labelledby="comparar-heading">
+            <h2 id="comparar-heading" className="panel-title">
+              <span className="num">01</span> Comparar cenarios
             </h2>
-            <TabelaEvolucao evolucao={resultado.evolucao} />
+            <TelaComparacao />
+          </section>
+        )}
+
+        {modo === 'objetivo' && (
+          <section className="objetivo-panel" aria-labelledby="obj-heading">
+            <h2 id="obj-heading" className="panel-title">
+              <span className="num">01</span> Objetivo
+            </h2>
+            <p>Em construcao na proxima iteracao.</p>
           </section>
         )}
       </main>
