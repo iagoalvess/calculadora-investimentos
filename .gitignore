@@ -36,3 +36,6 @@ dist-ssr
 # Stryker
 /reports/mutation/
 .stryker-tmp/
+
+# Claude Code (state local da sessao)
+.claude/
