@@ -14,3 +14,5 @@ export { aliquotaIOF, calcularIOF } from './iof';
 export { simular } from './simulacao';
 export { calcularAporteParaObjetivo } from './objetivo';
 export type { EntradaObjetivo, ResultadoObjetivo } from './objetivo';
+export { compararCenarios } from './comparador';
+export type { CenarioEntrada, RankingCenario } from './comparador';
