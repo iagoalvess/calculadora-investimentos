@@ -9,13 +9,14 @@ Faz parte do TP de Engenharia de Software, com foco em **testes automatizados co
 
 ## O que ela faz
 
-- Simula juros compostos com aportes mensais
-- Aplica a tabela regressiva de IR da Receita (22,5% / 20% / 17,5% / 15%)
-- Mostra valor bruto, IR, valor liquido, total investido e ganho em juros
-- Exibe a evolucao mensal completa do saldo
+Tres modos de uso:
+
+- **Simular** — juros compostos com aportes mensais, IR regressivo e IOF dos primeiros 30 dias para 5 produtos diferentes (CDB, LCI, LCA, Poupanca, Tesouro Selic).
+- **Comparar** — ate 4 cenarios lado a lado, com ranking automatico pelo valor liquido.
+- **Objetivo** — informa um valor liquido alvo e a calculadora descobre o aporte mensal minimo (bisseccao numerica).
 
 A logica de calculo e 100% pura, isolada em `src/domain/`.
-A UI consome `simular()` e nao calcula nada por conta propria.
+A UI consome o dominio via hooks e nao calcula nada por conta propria.
 
 ---
 
@@ -26,8 +27,6 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-Outros scripts:
-
 | Script                  | O que faz                                          |
 | ----------------------- | -------------------------------------------------- |
 | `npm run build`         | Build de producao (tsc + Vite)                     |
@@ -37,6 +36,7 @@ Outros scripts:
 | `npm run test:coverage` | Jest + relatorio de cobertura                      |
 | `npm run e2e`           | Roda os testes Playwright (Chromium)               |
 | `npm run e2e:install`   | Baixa os browsers do Playwright                    |
+| `npm run mutation`      | Roda Stryker (mutation testing) sobre o dominio    |
 | `npm run lint`          | ESLint                                             |
 
 ---
@@ -45,54 +45,106 @@ Outros scripts:
 
 ```
 src/
-├── domain/                 # regras de negocio puras (alvo dos unitarios)
+├── domain/                       # regras de negocio puras
 │   ├── jurosCompostos.ts
 │   ├── aportes.ts
 │   ├── impostoRenda.ts
-│   ├── simulacao.ts        # orquestrador: recebe inputs, devolve resultado completo
+│   ├── iof.ts
+│   ├── simulacao.ts              # orquestrador principal
+│   ├── objetivo.ts               # solver de aporte por bisseccao
+│   ├── comparador.ts             # ranking estavel de cenarios
+│   ├── produtos/                 # CDB, LCI, LCA, POUPANCA, TESOURO_SELIC
 │   ├── types.ts
-│   ├── index.ts            # API publica do dominio
+│   ├── index.ts                  # API publica do dominio
 │   └── __tests__/
-├── components/             # apresentacao (alvo dos testes de integracao)
-│   ├── FormularioInvestimento/
+│       └── propriedades/         # testes de propriedade (fast-check)
+│
+├── components/
+│   ├── FormularioInvestimento/   # form do modo Simular
 │   ├── CardResultado/
-│   └── TabelaEvolucao/
+│   ├── TabelaEvolucao/
+│   ├── SeletorModo/              # tabs Simular / Comparar / Objetivo
+│   ├── TelaComparacao/           # + TabelaComparativa
+│   └── TelaObjetivo/             # + FormularioObjetivo
+│
 ├── hooks/
-│   └── useSimulacao.ts     # ponte React <-> dominio
-├── utils/
-│   └── formatarMoeda.ts
+│   ├── useSimulacao.ts
+│   └── useObjetivo.ts
+│
+├── utils/formatarMoeda.ts
 ├── App.tsx
 └── main.tsx
 
-e2e/                        # Playwright contra o build/dev
+e2e/                              # Playwright contra o dev server
+└── *.spec.ts                     # fluxo-feliz, validacoes, produtos, comparacao, objetivo
 ```
 
-A UI nao faz aritmetica financeira — toda decisao de calculo passa por `domain/simular()`.
+A UI nao faz aritmetica financeira — toda decisao de calculo passa por `domain/simular()` ou `domain/calcularAporteParaObjetivo()`.
 
 ---
 
 ## Pir�mide de testes
 
-| Camada           | Ferramenta                       | O que cobre                                |
-| ---------------- | -------------------------------- | ------------------------------------------ |
-| Unitario         | Jest puro                        | `domain/*` (juros, aportes, IR, orquestrador) |
-| Integracao       | Jest + React Testing Library     | Componentes (`Formulario`, `Card`, `Tabela`) e `App` |
-| End-to-end       | Playwright (Chromium)            | Fluxos da UI contra o servidor real        |
+| Camada               | Ferramenta                       | Cobre                                   |
+| -------------------- | -------------------------------- | --------------------------------------- |
+| Unitario             | Jest puro                        | `domain/*` (juros, aportes, IR, IOF, orquestrador, objetivo, comparador, produtos) |
+| Propriedades         | Jest + fast-check                | invariantes do dominio sob entradas aleatorias |
+| Integracao           | Jest + React Testing Library     | Componentes (`Formulario`, `Card`, `Tabela`, `TelaComparacao`, `TelaObjetivo`) e `App` |
+| End-to-end           | Playwright (Chromium)            | Fluxos da UI nos tres modos contra o servidor real |
+| Mutation testing     | Stryker                          | Qualidade da suite — mede se os testes detectam regressoes |
 
-### Cobertura atual (`npm run test:coverage`)
+### Suite atual
+
+- **205 testes Jest verdes** (unitario + propriedades + integracao)
+- **12 testes Playwright verdes**
+- **Cobertura global**: ~94,7% statements / ~91,2% branches / ~96% lines
+- **Cobertura do dominio**: 100% statements / branches / functions / lines (exceto 1 branch defensivo)
+- **Mutation score do dominio (Stryker)**: **86,13%** (acima da meta de 85%)
+
+### Property-based testing
+
+Pasta `src/domain/__tests__/propriedades/`. Em vez de casos pontuais, geradores produzem dezenas de entradas aleatorias e asseveram um invariante para todas. Capturam classes de bugs (overflow, off-by-one, suposicoes escondidas) que casos manuais nao pegam.
+
+Propriedades verificadas (10+):
+
+- `simular(...)`: `valorFinalBruto ≈ totalInvestido + ganhoJuros`
+- `simular(...)`: `valorFinalLiquido ≤ valorFinalBruto` para qualquer entrada
+- `LCI` e `LCA`: `impostoRenda === 0` e `iof === 0` para qualquer entrada
+- `CDB` com prazo > 30 dias: `iof === 0`
+- `simular().valorFinalLiquido` monotonico em `aporteMensal`
+- `aliquotaIOF` sempre em [0, 0.96]; `IOF` nunca excede 96% do rendimento
+- `IR` sempre em [0, 0.225 × max(rendimento, 0)]
+- `compararCenarios` invariante a permutacao de entrada
+- adicionar cenario pior nao muda posicoes existentes
+- round-trip do solver de objetivo
+
+### Mutation testing
+
+Stryker introduz mutacoes sintaticas no codigo (troca `+` por `-`, inverte condicoes, remove instrucoes, etc.) e checa se algum teste falha. **Mutation score** = % de mutantes detectados.
+
+Por que isso importa alem de cobertura: **cobertura alta sozinha nao significa que os testes detectam regressoes**. Um teste pode executar uma linha sem assertar nada relevante. Mutation testing forca a suite a ser sensivel — se um teste passa apos voce inverter um operador, o teste e fraco.
+
+```bash
+npm run mutation
+```
+
+Relatorio HTML em `reports/mutation/index.html`. Score atual:
 
 ```
-File                               | % Stmts | % Branch | % Funcs | % Lines
------------------------------------|---------|----------|---------|--------
-All files                          |   94.65 |    89.88 |   81.81 |   96.33
- domain                            |   95.31 |    91.42 |   60.00 |   98.03
- components/CardResultado          |  100.00 |   100.00 |  100.00 |  100.00
- components/FormularioInvestimento |   91.48 |    86.36 |  100.00 |   92.30
- components/TabelaEvolucao         |  100.00 |   100.00 |  100.00 |  100.00
- hooks                             |  100.00 |   100.00 |  100.00 |  100.00
+File               | % Mutation score
+-------------------|------------------
+All files          | 86.13
+ produtos          | 91.67
+ simulacao.ts      | 100.00
+ iof.ts            | 92.00
+ impostoRenda.ts   | 89.29
+ aportes.ts        | 85.00
+ jurosCompostos.ts | 84.38
+ comparador.ts     | 83.33
+ objetivo.ts       | 75.51 (bisseccao tem mutantes resistentes)
 ```
 
-> A meta do TP para `domain/` e >= 90% — atendida com folga (~98% em linhas).
+Durante esta iteracao, a primeira execucao deu 75,9% — varios mutantes sobreviveram em `aportes.ts`, `tesouroSelic.ts` e `objetivo.ts`. Foram **adicionados ~30 testes** com asserts mais rigorosos (precisao de centavos, valores exatos no primeiro mes, mensagens de erro, monotonicidade) ate o score chegar a 86%. Cada novo teste foi adicionado para matar um mutante especifico que sobreviveu.
 
 ---
 
@@ -109,7 +161,10 @@ Formato: `<tipo>: <descricao curta>`
 
 Sempre que possivel, **feature + teste vao no mesmo commit** — esse e o
 artefato que evidencia o argumento pedagogico do TP: o teste nasce junto
-com o codigo.
+com o codigo. O historico de commits (24 iteracoes) e o relatorio do
+Stryker juntos demonstram que cada regra de negocio foi escrita ao lado
+do seu teste E que esse teste, individualmente, e capaz de detectar uma
+regressao.
 
 ---
 
@@ -119,6 +174,8 @@ com o codigo.
 - `aria-invalid` e `aria-describedby` em campos com erro
 - `role="alert"` nas mensagens de erro
 - `aria-live="polite"` no card de resultado para anunciar atualizacoes
+- `role="tablist"` / `role="tab"` no seletor de modo
+- `aria-label="vencedor"` no(s) cenario(s) campea(o) da comparacao
 
 ---
 
@@ -128,4 +185,6 @@ com o codigo.
 - Jest 30 + ts-jest + jsdom
 - @testing-library/react + user-event
 - Playwright 1.59 (Chromium)
+- fast-check 4 (property-based testing)
+- @stryker-mutator/core 9 (mutation testing)
 - ESLint 10
