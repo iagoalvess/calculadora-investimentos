@@ -373,6 +373,76 @@ body {
   }
 }
 
+/* Tela objetivo */
+
+.tela-objetivo form[aria-label='formulario-objetivo'] {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px 24px;
+}
+
+.tela-objetivo form button[type='submit'] {
+  grid-column: 1 / -1;
+  align-self: flex-start;
+  justify-self: start;
+}
+
+.resultado-objetivo {
+  margin-top: 32px;
+  padding-top: 28px;
+  border-top: 1.5px solid var(--rule);
+}
+
+.rotulo-objetivo {
+  font-family: var(--mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  margin: 0 0 6px;
+  font-weight: 600;
+}
+
+.valor-objetivo {
+  font-family: var(--serif);
+  font-size: clamp(40px, 6vw, 72px);
+  font-weight: 350;
+  letter-spacing: -0.025em;
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-variation-settings: 'opsz' 144;
+}
+
+.liquido-estimado {
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin: 0 0 24px;
+}
+
+.liquido-estimado strong {
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 18px;
+}
+
+.objetivo-inalcancavel {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 18px;
+  color: var(--negative);
+  padding: 16px 18px;
+  background: rgba(122, 31, 31, 0.06);
+  border-left: 3px solid var(--negative);
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .tela-objetivo form[aria-label='formulario-objetivo'] {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Form */
 
 .form-panel {

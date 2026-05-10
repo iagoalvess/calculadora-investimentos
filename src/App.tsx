@@ -4,6 +4,7 @@ import { CardResultado } from './components/CardResultado/CardResultado';
 import { TabelaEvolucao } from './components/TabelaEvolucao/TabelaEvolucao';
 import { SeletorModo, type Modo } from './components/SeletorModo/SeletorModo';
 import { TelaComparacao } from './components/TelaComparacao/TelaComparacao';
+import { TelaObjetivo } from './components/TelaObjetivo/TelaObjetivo';
 import { useSimulacao } from './hooks/useSimulacao';
 import type { EntradaSimulacao } from './domain';
 import './App.css';
@@ -84,7 +85,7 @@ function App() {
             <h2 id="obj-heading" className="panel-title">
               <span className="num">01</span> Objetivo
             </h2>
-            <p>Em construcao na proxima iteracao.</p>
+            <TelaObjetivo />
           </section>
         )}
       </main>
