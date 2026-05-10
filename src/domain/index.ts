@@ -12,3 +12,5 @@ export { calcularComAportes } from './aportes';
 export { aliquotaIR, calcularIR } from './impostoRenda';
 export { aliquotaIOF, calcularIOF } from './iof';
 export { simular } from './simulacao';
+export { calcularAporteParaObjetivo } from './objetivo';
+export type { EntradaObjetivo, ResultadoObjetivo } from './objetivo';
