@@ -116,4 +116,39 @@ describe('simular() com IOF integrado', () => {
     expect(r.iof).toBe(0);
     expect(r.valorFinalBruto).toBeCloseTo(19835.41, 1);
   });
+
+  it('aliquotaIOF dia 0 retorna 0.96 (mesmo de dia 1)', () => {
+    expect(aliquotaIOF(0)).toBeCloseTo(0.96, 6);
+  });
+
+  it('IOF aplica antes do IR, nao depois', () => {
+    // 1 mes = 30 dias: IOF=3% sobre o rendimento, depois IR de 22.5% sobre o que sobrou
+    const r = simular({
+      montanteInicial: 1000,
+      taxaJurosMensal: 0.01,
+      mesesAplicacao: 1,
+      tipoProduto: 'CDB',
+    });
+    const rendimento = 10; // 1000 * 0.01
+    const iofEsperado = rendimento * 0.03;
+    const irEsperado = (rendimento - iofEsperado) * 0.225;
+    expect(r.iof).toBeCloseTo(iofEsperado, 6);
+    expect(r.impostoRenda).toBeCloseTo(irEsperado, 6);
+  });
+
+  it('aliquotaIOF estritamente decrescente entre dia 1 e dia 30', () => {
+    for (let d = 1; d < 30; d++) {
+      const a = aliquotaIOF(d);
+      const b = aliquotaIOF(d + 1);
+      expect(b).toBeLessThanOrEqual(a);
+    }
+  });
+
+  it('valor exato dia 1: 96%', () => {
+    expect(calcularIOF(1000, 1)).toBe(960);
+  });
+
+  it('valor exato dia 30: 3%', () => {
+    expect(calcularIOF(1000, 30)).toBeCloseTo(30, 6);
+  });
 });

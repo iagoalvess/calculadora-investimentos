@@ -18,6 +18,21 @@ describe('registry de produtos', () => {
       /tipo de produto desconhecido/i,
     );
   });
+
+  it('cada produto expoe seu tipo correto', () => {
+    expect(obterRegras('CDB').tipo).toBe('CDB');
+    expect(obterRegras('LCI').tipo).toBe('LCI');
+    expect(obterRegras('LCA').tipo).toBe('LCA');
+    expect(obterRegras('POUPANCA').tipo).toBe('POUPANCA');
+    expect(obterRegras('TESOURO_SELIC').tipo).toBe('TESOURO_SELIC');
+  });
+
+  it('CDB/LCI/LCA: taxaMensalEfetiva passa-thru a taxaJurosMensal', () => {
+    const ctx = { taxaJurosMensal: 0.0123 };
+    expect(obterRegras('CDB').taxaMensalEfetiva(ctx)).toBe(0.0123);
+    expect(obterRegras('LCI').taxaMensalEfetiva(ctx)).toBe(0.0123);
+    expect(obterRegras('LCA').taxaMensalEfetiva(ctx)).toBe(0.0123);
+  });
 });
 
 describe('CDB (regressao)', () => {
@@ -130,5 +145,106 @@ describe('comparacao parametrizada entre produtos', () => {
     const cdbCurto = simular({ ...cenario, tipoProduto: 'CDB' });
     const lciCurto = simular({ ...cenario, tipoProduto: 'LCI' });
     expect(lciCurto.valorFinalLiquido).toBeGreaterThan(cdbCurto.valorFinalLiquido);
+  });
+
+  it('Tesouro Selic com 50% da Selic rende metade da taxa Selic mensal', () => {
+    const selicAnual = 0.12;
+    const r = obterRegras('TESOURO_SELIC').taxaMensalEfetiva({
+      taxaJurosMensal: 0,
+      selicAnual,
+      percentualSelic: 0.5,
+    });
+    const selicMensal = Math.pow(1 + selicAnual, 1 / 12) - 1;
+    expect(r).toBeCloseTo(0.5 * selicMensal, 8);
+  });
+
+  it('Tesouro Selic rejeita percentualSelic negativo', () => {
+    expect(() =>
+      obterRegras('TESOURO_SELIC').taxaMensalEfetiva({
+        taxaJurosMensal: 0,
+        selicAnual: 0.1,
+        percentualSelic: -0.1,
+      }),
+    ).toThrow();
+  });
+
+  it('Tesouro Selic rejeita selicAnual negativa', () => {
+    expect(() =>
+      obterRegras('TESOURO_SELIC').taxaMensalEfetiva({
+        taxaJurosMensal: 0,
+        selicAnual: -0.05,
+        percentualSelic: 1,
+      }),
+    ).toThrow();
+  });
+
+  it('Tesouro Selic com selicAnual=0 retorna taxa zero', () => {
+    expect(
+      obterRegras('TESOURO_SELIC').taxaMensalEfetiva({
+        taxaJurosMensal: 0,
+        selicAnual: 0,
+        percentualSelic: 1,
+      }),
+    ).toBe(0);
+  });
+
+  it('Tesouro Selic 100% supera 50% para mesma Selic', () => {
+    const r1 = obterRegras('TESOURO_SELIC').taxaMensalEfetiva({
+      taxaJurosMensal: 0,
+      selicAnual: 0.1,
+      percentualSelic: 1,
+    });
+    const r05 = obterRegras('TESOURO_SELIC').taxaMensalEfetiva({
+      taxaJurosMensal: 0,
+      selicAnual: 0.1,
+      percentualSelic: 0.5,
+    });
+    expect(r1).toBeGreaterThan(r05);
+  });
+
+  it('Poupanca exatamente em 8.5% a.a. -> usa regra de 70% da Selic mensal', () => {
+    const r = obterRegras('POUPANCA').taxaMensalEfetiva({
+      taxaJurosMensal: 0,
+      selicAnual: 0.085,
+      tr: 0,
+    });
+    const selicMensal = Math.pow(1.085, 1 / 12) - 1;
+    expect(r).toBeCloseTo(0.7 * selicMensal, 8);
+  });
+
+  it('Poupanca: TR positiva soma ao rendimento', () => {
+    const semTR = obterRegras('POUPANCA').taxaMensalEfetiva({
+      taxaJurosMensal: 0,
+      selicAnual: 0.13,
+      tr: 0,
+    });
+    const comTR = obterRegras('POUPANCA').taxaMensalEfetiva({
+      taxaJurosMensal: 0,
+      selicAnual: 0.13,
+      tr: 0.001,
+    });
+    expect(comTR - semTR).toBeCloseTo(0.001, 8);
+  });
+
+  it('Poupanca rejeita selicAnual negativa', () => {
+    expect(() =>
+      obterRegras('POUPANCA').taxaMensalEfetiva({
+        taxaJurosMensal: 0,
+        selicAnual: -0.05,
+      }),
+    ).toThrow();
+  });
+
+  it('CDB: aplicaIR e aplicaIOF sao true; LCI/LCA: ambos false; Poupanca: ambos false; Tesouro Selic: aplicaIR=true, aplicaIOF=true', () => {
+    expect(obterRegras('CDB').aplicaIR).toBe(true);
+    expect(obterRegras('CDB').aplicaIOF).toBe(true);
+    expect(obterRegras('LCI').aplicaIR).toBe(false);
+    expect(obterRegras('LCI').aplicaIOF).toBe(false);
+    expect(obterRegras('LCA').aplicaIR).toBe(false);
+    expect(obterRegras('LCA').aplicaIOF).toBe(false);
+    expect(obterRegras('POUPANCA').aplicaIR).toBe(false);
+    expect(obterRegras('POUPANCA').aplicaIOF).toBe(false);
+    expect(obterRegras('TESOURO_SELIC').aplicaIR).toBe(true);
+    expect(obterRegras('TESOURO_SELIC').aplicaIOF).toBe(true);
   });
 });

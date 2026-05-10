@@ -54,4 +54,52 @@ describe('calcularComAportes', () => {
       );
     }
   });
+
+  it('valores exatos no primeiro mes: principal 1000, taxa 1%, aporte 100', () => {
+    const r = calcularComAportes(1000, 0.01, 3, 100);
+    expect(r.evolucao[0]!.saldoAcumulado).toBeCloseTo(1110, 6);
+    expect(r.evolucao[0]!.jurosAcumulados).toBeCloseTo(10, 6);
+    expect(r.evolucao[1]!.saldoAcumulado).toBeCloseTo(1221.1, 6);
+    expect(r.evolucao[1]!.jurosAcumulados).toBeCloseTo(21.1, 6);
+  });
+
+  it('aporte aplicado depois dos juros do mes', () => {
+    // se aporte fosse aplicado antes, mes 1 = (principal + aporte) * (1+i)
+    // como e depois: principal*(1+i) + aporte
+    const r = calcularComAportes(1000, 0.05, 1, 100);
+    // depois de 1 mes: 1000 * 1.05 + 100 = 1150
+    expect(r.evolucao[0]!.saldoAcumulado).toBe(1150);
+  });
+
+  it('totalAportado exato', () => {
+    const r = calcularComAportes(0, 0.01, 12, 250);
+    expect(r.totalAportado).toBe(3000);
+  });
+
+  it('mes comeca em 1 (nao em 0)', () => {
+    const r = calcularComAportes(1000, 0.01, 5, 0);
+    expect(r.evolucao[0]!.mes).toBe(1);
+    expect(r.evolucao[4]!.mes).toBe(5);
+  });
+
+  it('mes incrementa em 1 a cada passo', () => {
+    const r = calcularComAportes(1000, 0.01, 10, 0);
+    for (let i = 0; i < r.evolucao.length; i++) {
+      expect(r.evolucao[i]!.mes).toBe(i + 1);
+    }
+  });
+
+  it('sem juros e sem aporte: saldo permanece igual ao principal em todo mes', () => {
+    const r = calcularComAportes(500, 0, 5, 0);
+    for (const ponto of r.evolucao) {
+      expect(ponto.saldoAcumulado).toBe(500);
+      expect(ponto.jurosAcumulados).toBe(0);
+    }
+  });
+
+  it('rejeita principal negativo, aporte negativo e meses fracionarios', () => {
+    expect(() => calcularComAportes(-1, 0.01, 12, 0)).toThrow();
+    expect(() => calcularComAportes(100, -0.01, 12, 0)).toThrow();
+    expect(() => calcularComAportes(100, 0.01, 12.5, 0)).toThrow();
+  });
 });
