@@ -1,5 +1,6 @@
 import { calcularComAportes } from './aportes';
 import { calcularIR } from './impostoRenda';
+import { calcularIOF } from './iof';
 import { obterRegras } from './produtos';
 import type { EntradaSimulacao, ResultadoSimulacao } from './types';
 
@@ -35,13 +36,17 @@ export function simular(entrada: EntradaSimulacao): ResultadoSimulacao {
   const totalInvestido = montanteInicial + totalAportado;
   const ganhoJuros = valorFinal - totalInvestido;
   const diasAplicado = mesesAplicacao * DIAS_POR_MES;
-  const impostoRenda = regras.aplicaIR ? calcularIR(ganhoJuros, diasAplicado) : 0;
-  const valorFinalLiquido = valorFinal - impostoRenda;
+
+  const iof = regras.aplicaIOF ? calcularIOF(ganhoJuros, diasAplicado) : 0;
+  const ganhoAposIOF = ganhoJuros - iof;
+  const impostoRenda = regras.aplicaIR ? calcularIR(ganhoAposIOF, diasAplicado) : 0;
+  const valorFinalLiquido = valorFinal - iof - impostoRenda;
 
   return {
     valorFinalBruto: valorFinal,
     valorFinalLiquido,
     impostoRenda,
+    iof,
     totalInvestido,
     ganhoJuros,
     evolucao,

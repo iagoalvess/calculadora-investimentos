@@ -21,6 +21,7 @@ export interface ResultadoSimulacao {
   valorFinalBruto: number;
   valorFinalLiquido: number;
   impostoRenda: number;
+  iof: number;
   totalInvestido: number;
   ganhoJuros: number;
   evolucao: PontoEvolucao[];

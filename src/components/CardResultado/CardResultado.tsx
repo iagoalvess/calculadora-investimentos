@@ -25,6 +25,10 @@ export function CardResultado({ resultado }: Props) {
           </dd>
         </div>
         <div>
+          <dt>IOF</dt>
+          <dd data-testid="iof">{formatarMoeda(resultado.iof)}</dd>
+        </div>
+        <div>
           <dt>Imposto de renda</dt>
           <dd data-testid="impostoRenda">
             {formatarMoeda(resultado.impostoRenda)}

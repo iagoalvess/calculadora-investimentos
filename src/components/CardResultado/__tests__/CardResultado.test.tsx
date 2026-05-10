@@ -6,6 +6,7 @@ const RESULTADO: ResultadoSimulacao = {
   valorFinalBruto: 19835.41,
   valorFinalLiquido: 18583.71,
   impostoRenda: 1251.7,
+  iof: 0,
   totalInvestido: 17000,
   ganhoJuros: 2835.41,
   evolucao: [],
@@ -43,5 +44,10 @@ describe('CardResultado', () => {
     expect(norm(screen.getByTestId('valorFinalBruto').textContent)).toMatch(
       /^R\$ /,
     );
+  });
+
+  it('exibe IOF, mesmo quando zero', () => {
+    render(<CardResultado resultado={RESULTADO} />);
+    expect(norm(screen.getByTestId('iof').textContent)).toBe('R$ 0,00');
   });
 });
