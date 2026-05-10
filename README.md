@@ -1,5 +1,8 @@
 # Calculadora de Investimentos
 
+[![CI](https://github.com/iagoalvess/calculadora-investimentos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/iagoalvess/calculadora-investimentos/actions/workflows/ci.yml)
+[![codecov](https://codecov.io/gh/iagoalvess/calculadora-investimentos/branch/main/graph/badge.svg)](https://codecov.io/gh/iagoalvess/calculadora-investimentos)
+
 Calculadora de renda fixa construida com React + TypeScript + Vite.
 Faz parte do TP de Engenharia de Software, com foco em **testes automatizados como evidencia de manutenibilidade**.
 
@@ -145,6 +148,41 @@ All files          | 86.13
 ```
 
 Durante esta iteracao, a primeira execucao deu 75,9% — varios mutantes sobreviveram em `aportes.ts`, `tesouroSelic.ts` e `objetivo.ts`. Foram **adicionados ~30 testes** com asserts mais rigorosos (precisao de centavos, valores exatos no primeiro mes, mensagens de erro, monotonicidade) ate o score chegar a 86%. Cada novo teste foi adicionado para matar um mutante especifico que sobreviveu.
+
+---
+
+## CI/CD
+
+Pipeline em `.github/workflows/ci.yml`, disparado em `push` e `pull_request` na `main`.
+
+### Job `test` (lint + tipos + unitarios/integracao + build)
+
+1. `npm ci` — instalacao reproducivel
+2. `npm run lint` — ESLint
+3. `npx tsc -b` — type-check estrito
+4. `npm run test:coverage` — Jest com cobertura (gera `coverage/lcov.info`)
+5. **Upload para Codecov** via `codecov/codecov-action@v5`
+6. Upload de `coverage/` como artefato (retencao 14 dias)
+7. `npm run build` — build de producao
+
+### Job `e2e` (depende do `test`)
+
+8. Instala Chromium do Playwright (`--with-deps`)
+9. `npm run e2e` — Playwright contra o servidor de dev levantado pelo proprio config
+10. Upload de `playwright-report/` como artefato
+
+### Gates de cobertura (Codecov)
+
+Configurados em `codecov.yml`:
+
+| Gate         | Alvo | Threshold | Efeito                                                         |
+| ------------ | ---- | --------- | -------------------------------------------------------------- |
+| `project`    | 90%  | 1%        | Falha se a cobertura global cair > 1% em relacao a base        |
+| `patch`      | 80%  | 0%        | Falha se as linhas adicionadas no PR forem cobertas em < 80%   |
+
+O alvo de 90% acompanha a Etapa 2 do TP (a Etapa 1 pedia >= 70%).
+
+> **Setup do Codecov (uma vez)**: instalar o app Codecov no repo no GitHub. Para repo publico nao e preciso token; para repo privado, criar `CODECOV_TOKEN` em *Settings > Secrets and variables > Actions*. O `fail_ci_if_error: false` no workflow garante que o CI nao quebra enquanto o app nao estiver instalado — o badge fica cinza ate o primeiro upload bem sucedido.
 
 ---
 
