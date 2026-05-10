@@ -1,8 +1,14 @@
+import type { TipoProduto } from './produtos/types';
+
 export interface EntradaSimulacao {
   montanteInicial: number;
   mesesAplicacao: number;
   taxaJurosMensal: number;
   aporteMensal?: number;
+  tipoProduto?: TipoProduto;
+  selicAnual?: number;
+  percentualSelic?: number;
+  tr?: number;
 }
 
 export interface PontoEvolucao {
