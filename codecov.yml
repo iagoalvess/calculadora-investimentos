@@ -1,0 +1,32 @@
+coverage:
+  status:
+    project:
+      default:
+        target: 90%
+        threshold: 1%
+        if_ci_failed: error
+    patch:
+      default:
+        target: 80%
+        threshold: 0%
+        if_ci_failed: error
+
+  precision: 2
+  round: down
+  range: "70...100"
+
+comment:
+  layout: "reach, diff, flags, files"
+  behavior: default
+  require_changes: false
+
+ignore:
+  - "dist"
+  - "coverage"
+  - "reports"
+  - "playwright-report"
+  - "test-results"
+  - "e2e"
+  - "**/*.config.{ts,js,cjs,mjs}"
+  - "src/main.tsx"
+  - "src/vite-env.d.ts"
